@@ -44,7 +44,7 @@ body,
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 40%;
+  object-position: center 46%;
   pointer-events: none;
   will-change: transform;
   animation: skylineDrift 24s ease-in-out infinite alternate;
@@ -165,7 +165,7 @@ body,
   z-index: 5;
   width: 100%;
   max-width: 1200px;
-  margin-top: clamp(28px, 4.6vh, 56px);
+  margin-top: clamp(14px, 2.4vh, 34px);
   padding: 0 clamp(88px, 12vw, 168px) 0 clamp(92px, 13vw, 176px);
   display: flex;
   flex-direction: column;
@@ -575,59 +575,80 @@ body,
   }
 
   .bottom-bar {
-    left: 12px;
-    right: 12px;
-    bottom: 12px;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
     flex-direction: column;
     align-items: stretch;
-    gap: 8px;
+    gap: 5px;
   }
 
   .contact-pill {
     width: 100%;
-    justify-content: space-between;
-    padding: 7px 14px 7px 9px;
-    gap: 8px;
-    border-radius: 18px;
+    flex-wrap: nowrap;
+    justify-content: center;
+    padding: 4px 10px;
+    gap: 7px;
+    border-width: 1.5px;
+    border-radius: 999px;
   }
 
   .contact-item {
-    font-size: 0.78rem;
-    gap: 7px;
+    font-size: clamp(0.6rem, 2.6vw, 0.72rem);
+    gap: 5px;
   }
 
   .contact-icon-circle {
-    width: 24px;
-    height: 24px;
+    width: 18px;
+    height: 18px;
   }
 
   .contact-icon-circle svg {
-    width: 13px;
-    height: 13px;
+    width: 10px;
+    height: 10px;
   }
 
   .contact-divider {
-    display: none;
+    display: block;
+    width: 1px;
+    height: 12px;
   }
 
   .address-card {
     width: 100%;
-    padding: 8px 10px;
-    gap: 9px;
-    border-radius: 18px;
+    padding: 5px 8px;
+    gap: 7px;
+    border-width: 1.5px;
+    border-radius: 14px;
   }
 
   .address-pin {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
   }
 
   .address-pin svg {
-    width: 13px;
-    height: 13px;
+    width: 11px;
+    height: 11px;
+  }
+
+  .address-label {
+    font-size: 0.52rem;
   }
 
   .address-text {
-    font-size: 0.72rem;
+    font-size: clamp(0.58rem, 2.5vw, 0.68rem);
+    line-height: 1.2;
+  }
+
+  .address-cta {
+    padding: 4px 8px;
+    font-size: 0.64rem;
+    gap: 3px;
+  }
+
+  .address-cta svg {
+    width: 11px;
+    height: 11px;
   }
 }

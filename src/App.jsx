@@ -216,8 +216,8 @@ export default function App() {
           <a href="#home" className="nav-brand" onClick={() => setMenuOpen(false)}>
             <img src={srLogo} alt="SR Global Visas Logo" className="nav-logo" />
             <span className="nav-brand-text">
-              <span className="nav-brand-title">SR GLOBAL VISAS</span>
-              <span className="nav-brand-sub">AND IMMIGRATION</span>
+              <span className="nav-brand-title">SR GLOBAL</span>
+              <span className="nav-brand-sub">VISAS AND IMMIGRATION</span>
             </span>
           </a>
 

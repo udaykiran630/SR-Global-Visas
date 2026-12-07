@@ -626,6 +626,10 @@ textarea {
 
 .hero-gradient-text {
   display: block;
+  margin-top: 4px;
+  font-size: clamp(1.18rem, 3vw, 2.8rem);
+  line-height: 1.12;
+  white-space: nowrap;
   background: linear-gradient(
     90deg,
     var(--green-300) 0%,

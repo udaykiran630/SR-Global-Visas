@@ -311,7 +311,7 @@ export default function App() {
 
               <h1 className="hero-headline">
                 SR GLOBAL
-                <span className="hero-gradient-text">VISAS &amp; IMMIGRATION</span>
+                <span className="hero-gradient-text">VISAS AND IMMIGRATION</span>
               </h1>
 
               <p className="hero-lead">

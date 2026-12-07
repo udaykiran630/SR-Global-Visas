@@ -47,6 +47,7 @@ export default function App() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [navScrolled, setNavScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
+  const [reviewsPaused, setReviewsPaused] = useState(false);
   const [loadPct, setLoadPct] = useState(18);
   const [preloaderDone, setPreloaderDone] = useState(false);
   const [destFilter, setDestFilter] = useState('All');
@@ -717,61 +718,69 @@ export default function App() {
                 <h2 className="section-title">Real Words From Approved Clients</h2>
               </div>
 
-              <div className="rating-pill-modern">
-                <StarRow className="star-row rating-pill-stars" />
-                <span>5/5 Star Rated Consultancy</span>
+              <div className="reviews-controls">
+                <div className="rating-pill-modern">
+                  <StarRow className="star-row rating-pill-stars" />
+                  <span>5/5 Star Rated Consultancy</span>
+                </div>
+                <button
+                  type="button"
+                  className="reviews-toggle-btn"
+                  aria-pressed={reviewsPaused}
+                  onClick={() => setReviewsPaused((prev) => !prev)}
+                >
+                  {reviewsPaused ? 'Resume Auto-Scroll' : 'Pause Auto-Scroll'}
+                </button>
               </div>
             </div>
 
-            <div className="reviews-grid">
-              {REVIEWS.map((review, idx) => (
-                <article
-                  key={review.id}
-                  className="review-modern-card reveal"
-                  style={{ '--delay': `${idx * 90}ms` }}
-                >
-                  <div className="review-top">
-                    <span className="review-stars-pill">
-                      <StarRow />
-                    </span>
-                    <span className="review-verified-pill inline-icon-gap">
-                      <CheckCircleIcon className="ui-icon-sm" />
-                      <span>Verified Review</span>
-                    </span>
-                  </div>
-
-                  <div className="review-content">
-                    {review.paragraphs.map((paragraph, pIdx) => {
-                      const isLast = pIdx === review.paragraphs.length - 1;
-                      return (
-                        <p key={pIdx}>
-                          {paragraph}
-                          {isLast && review.hasSmileIcon && (
-                            <>
-                              {' '}
-                              <SmileIcon className="ui-icon-sm" />
-                            </>
-                          )}
-                        </p>
-                      );
-                    })}
-                    {review.signOff && <p className="review-signoff">{review.signOff}</p>}
-                  </div>
-
-                  <footer className="review-meta-footer">
-                    <div className="review-avatar">
-                      <div className="review-initial" aria-hidden="true">
-                        {review.author.charAt(0)}
-                      </div>
-                      <div>
-                        <div className="review-author-name">{review.author}</div>
-                        <div className="review-author-role">{review.role}</div>
-                      </div>
+            <div className="reviews-marquee reveal">
+              <div className={`reviews-track ${reviewsPaused ? 'is-paused' : ''}`}>
+                {[...REVIEWS, ...REVIEWS].map((review, idx) => (
+                  <article key={`${review.id}-${idx}`} className="review-modern-card">
+                    <div className="review-top">
+                      <span className="review-stars-pill">
+                        <StarRow />
+                      </span>
+                      <span className="review-verified-pill inline-icon-gap">
+                        <CheckCircleIcon className="ui-icon-sm" />
+                        <span>Verified Review</span>
+                      </span>
                     </div>
-                    <span className="review-timestamp">{review.timestamp}</span>
-                  </footer>
-                </article>
-              ))}
+
+                    <div className="review-content">
+                      {review.paragraphs.map((paragraph, pIdx) => {
+                        const isLast = pIdx === review.paragraphs.length - 1;
+                        return (
+                          <p key={pIdx}>
+                            {paragraph}
+                            {isLast && review.hasSmileIcon && (
+                              <>
+                                {' '}
+                                <SmileIcon className="ui-icon-sm" />
+                              </>
+                            )}
+                          </p>
+                        );
+                      })}
+                      {review.signOff && <p className="review-signoff">{review.signOff}</p>}
+                    </div>
+
+                    <footer className="review-meta-footer">
+                      <div className="review-avatar">
+                        <div className="review-initial" aria-hidden="true">
+                          {review.author.charAt(0)}
+                        </div>
+                        <div>
+                          <div className="review-author-name">{review.author}</div>
+                          <div className="review-author-role">{review.role}</div>
+                        </div>
+                      </div>
+                      <span className="review-timestamp">{review.timestamp}</span>
+                    </footer>
+                  </article>
+                ))}
+              </div>
             </div>
           </div>
         </section>

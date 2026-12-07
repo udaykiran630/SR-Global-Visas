@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import heroBg from './assets/hero-bg.jpg';
-import srLogo from './assets/sr-logo.png';
+import srMark from './assets/sr-mark.png';
 import {
   ArrowRightIcon,
   ArrowUpRightIcon,
@@ -105,7 +105,7 @@ export default function App() {
         : new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
 
     Promise.all([
-      preloadImg(srLogo, 48),
+      preloadImg(srMark, 48),
       preloadImg(heroBg, 74),
       fontsReady,
       winReady,
@@ -262,7 +262,7 @@ export default function App() {
                 <PlaneIcon className="ui-icon-sm" />
               </div>
             </div>
-            <img src={srLogo} alt="SR Global Visas" className="preloader-logo" />
+            <img src={srMark} alt="SR Global Visas" className="preloader-logo" />
           </div>
 
           <div className="preloader-title">SR GLOBAL</div>
@@ -311,7 +311,7 @@ export default function App() {
       <header className={`top-nav ${navScrolled ? 'is-scrolled' : ''}`}>
         <div className="top-nav-inner">
           <a href="#home" className="nav-brand" onClick={() => setMenuOpen(false)}>
-            <img src={srLogo} alt="SR Global Visas Logo" className="nav-logo" />
+            <img src={srMark} alt="SR Global Visas Logo" className="nav-logo" />
             <span className="nav-brand-text">
               <span className="nav-brand-title">SR GLOBAL</span>
               <span className="nav-brand-sub">VISAS AND IMMIGRATION</span>
@@ -464,7 +464,7 @@ export default function App() {
 
                   <div className="showcase-top-row">
                     <img
-                      src={srLogo}
+                      src={srMark}
                       alt="SR Global Visas & Immigration Seal"
                       className="showcase-seal"
                     />
@@ -984,7 +984,7 @@ export default function App() {
         <div className="footer-inner">
           <div>
             <div className="footer-brand">
-              <img src={srLogo} alt="SR Global Visas & Immigration" />
+              <img src={srMark} alt="SR Global Visas & Immigration" />
               <div>
                 <div className="footer-brand-name">{CONTACT_INFO.brandName}</div>
                 <div className="footer-tagline">{CONTACT_INFO.tagline}</div>

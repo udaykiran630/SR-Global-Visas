@@ -298,11 +298,43 @@ textarea {
 
 .preloader-orbit {
   position: relative;
-  width: 112px;
-  height: 112px;
+  width: 124px;
+  height: 124px;
   margin: 0 auto 18px;
   display: grid;
   place-items: center;
+}
+
+.preloader-pulse-ring {
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(74, 222, 128, 0.45);
+  animation: radarPulse 1.8s ease-out infinite;
+}
+
+@keyframes radarPulse {
+  0% {
+    transform: scale(0.86);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+}
+
+.preloader-radar {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(34, 197, 94, 0.25) 0deg,
+    rgba(254, 240, 138, 0.14) 55deg,
+    transparent 120deg
+  );
+  animation: loaderSpin 2.4s linear infinite;
 }
 
 .preloader-ring {
@@ -335,15 +367,15 @@ textarea {
   position: absolute;
   top: 0;
   left: 50%;
-  transform: translate(-50%, -40%);
-  width: 26px;
-  height: 26px;
+  transform: translate(-50%, -40%) rotate(45deg);
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--green-400), var(--yellow-200));
   color: var(--blue-950);
   display: grid;
   place-items: center;
-  box-shadow: 0 0 14px rgba(254, 240, 138, 0.7);
+  box-shadow: 0 0 16px rgba(254, 240, 138, 0.78);
 }
 
 @keyframes loaderSpin {
@@ -353,60 +385,103 @@ textarea {
 }
 
 .preloader-logo {
-  width: 82px;
-  height: 82px;
+  position: relative;
+  z-index: 2;
+  width: 84px;
+  height: 84px;
   border-radius: 50%;
-  border: 2px solid rgba(254, 240, 138, 0.75);
+  border: 2px solid rgba(254, 240, 138, 0.85);
   background: var(--white);
   object-fit: cover;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
 }
 
 .preloader-title {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 1.05rem;
+  font-size: 1.28rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   color: var(--white);
+  line-height: 1.1;
 }
 
-.preloader-status {
-  margin-top: 4px;
-  font-size: 0.76rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+.preloader-subtitle {
+  margin-top: 3px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   color: var(--yellow-200);
 }
 
-.preloader-bar-wrap {
-  margin-top: 18px;
+.preloader-status {
+  margin-top: 12px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: var(--green-300);
+  min-height: 18px;
+  justify-content: center;
+}
+
+.preloader-route-row {
+  margin-top: 16px;
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
+.route-code {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--gray-200);
+}
+
 .preloader-track {
+  position: relative;
   flex: 1;
   height: 6px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  overflow: hidden;
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .preloader-fill {
   height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, var(--green-400), var(--yellow-200));
-  box-shadow: 0 0 12px rgba(74, 222, 128, 0.6);
-  transition: width 0.12s ease-out;
+  box-shadow: 0 0 14px rgba(74, 222, 128, 0.65);
+}
+
+.route-plane-marker {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--yellow-200);
+  color: var(--blue-950);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 12px rgba(254, 240, 138, 0.85);
+}
+
+.preloader-pct-row {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--gray-300);
 }
 
 .preloader-pct {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--green-300);
-  min-width: 38px;
-  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--yellow-200);
 }
 
 /* Continuous live status loader inside hero showcase card */
@@ -1239,12 +1314,64 @@ textarea {
   border-radius: 22px;
   background: var(--white);
   border: 1px solid var(--gray-200);
-  padding: 26px;
   display: flex;
   flex-direction: column;
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05);
   overflow: hidden;
   transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.service-media-wrap {
+  position: relative;
+  aspect-ratio: 16 / 9.4;
+  overflow: hidden;
+  background: var(--blue-900);
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.service-media-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spotlight-card:hover .service-media-img {
+  transform: scale(1.07);
+}
+
+.service-media-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 13, 36, 0.32) 0%,
+    rgba(4, 13, 36, 0.05) 48%,
+    rgba(4, 13, 36, 0.45) 100%
+  );
+  pointer-events: none;
+}
+
+.service-media-top {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.service-card-body {
+  position: relative;
+  z-index: 1;
+  padding: 22px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 /* Mouse-tracking yellow-green radial light glow */
@@ -1284,13 +1411,15 @@ textarea {
 }
 
 .service-tag {
-  padding: 4px 10px;
+  padding: 5px 11px;
   border-radius: 999px;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  background: rgba(11, 37, 96, 0.08);
-  color: var(--blue-800);
+  letter-spacing: 0.06em;
+  background: rgba(4, 13, 36, 0.8);
+  border: 1px solid rgba(254, 240, 138, 0.45);
+  backdrop-filter: blur(8px);
+  color: var(--yellow-200);
 }
 
 .service-icon-dot {
@@ -1312,7 +1441,7 @@ textarea {
   margin-bottom: 10px;
 }
 
-.spotlight-card > p {
+.service-card-body > p {
   position: relative;
   z-index: 1;
   font-size: 0.92rem;
@@ -1850,6 +1979,8 @@ textarea {
   .hero-glass-card::before,
   .preloader-ring,
   .preloader-plane-orbit,
+  .preloader-pulse-ring,
+  .preloader-radar,
   .live-loader-bar {
     animation: none;
   }

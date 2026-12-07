@@ -61,7 +61,7 @@ export default function App() {
   const [submittedNotice, setSubmittedNotice] = useState('');
   const rootRef = useRef(null);
 
-  // Smooth branded preloader progression
+  // Real resource-aware 60fps preloader (tracks images, fonts, and document load)
   useEffect(() => {
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reduced) {
@@ -70,17 +70,83 @@ export default function App() {
       return undefined;
     }
 
-    let pct = 18;
-    const interval = window.setInterval(() => {
-      pct = Math.min(100, pct + 14);
-      setLoadPct(pct);
-      if (pct >= 100) {
-        window.clearInterval(interval);
-        window.setTimeout(() => setPreloaderDone(true), 220);
-      }
-    }, 110);
+    let cancelled = false;
+    let targetPct = 22;
+    let currentPct = 8;
+    const startedAt = performance.now();
+    const minDuration = 1350;
 
-    return () => window.clearInterval(interval);
+    const bumpTarget = (next) => {
+      if (next > targetPct) targetPct = next;
+    };
+
+    const preloadImg = (src, milestone) =>
+      new Promise((resolve) => {
+        const img = new Image();
+        img.onload = img.onerror = () => {
+          bumpTarget(milestone);
+          resolve();
+        };
+        img.src = src;
+        if (img.complete) {
+          bumpTarget(milestone);
+          resolve();
+        }
+      });
+
+    const fontsReady = document.fonts?.ready
+      ? document.fonts.ready.then(() => bumpTarget(86))
+      : Promise.resolve().then(() => bumpTarget(86));
+
+    const winReady =
+      document.readyState === 'complete'
+        ? Promise.resolve()
+        : new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
+
+    Promise.all([
+      preloadImg(srLogo, 48),
+      preloadImg(heroBg, 74),
+      fontsReady,
+      winReady,
+    ]).then(() => {
+      if (!cancelled) bumpTarget(100);
+    });
+
+    // Safety fallback in case an external font stalls
+    const safetyTimer = window.setTimeout(() => {
+      if (!cancelled) bumpTarget(100);
+    }, 3200);
+
+    let rafId;
+    const tick = (now) => {
+      if (cancelled) return;
+      const elapsed = now - startedAt;
+      const timeCap = Math.min(96, 12 + (elapsed / minDuration) * 86);
+      const effectiveTarget = targetPct === 100 && elapsed >= minDuration ? 100 : Math.min(targetPct, timeCap);
+
+      currentPct += (effectiveTarget - currentPct) * 0.14;
+      if (effectiveTarget === 100 && currentPct > 99.2) {
+        currentPct = 100;
+      }
+
+      const rounded = Math.min(100, Math.round(currentPct));
+      setLoadPct(rounded);
+
+      if (rounded >= 100 && elapsed >= minDuration) {
+        window.setTimeout(() => {
+          if (!cancelled) setPreloaderDone(true);
+        }, 280);
+        return;
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(safetyTimer);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   useEffect(() => {
@@ -180,13 +246,15 @@ export default function App() {
 
   return (
     <div ref={rootRef}>
-      {/* ==================== BRANDED LOADING ANIMATION ==================== */}
+      {/* ==================== REAL FLIGHT & ASSET LOADING ANIMATION ==================== */}
       <div
         className={`preloader-overlay ${preloaderDone ? 'is-done' : ''}`}
         aria-hidden={preloaderDone}
       >
         <div className="preloader-card">
           <div className="preloader-orbit">
+            <div className="preloader-pulse-ring" />
+            <div className="preloader-radar" />
             <div className="preloader-ring" />
             <div className="preloader-plane-orbit">
               <div className="preloader-plane-dot">
@@ -196,13 +264,41 @@ export default function App() {
             <img src={srLogo} alt="SR Global Visas" className="preloader-logo" />
           </div>
 
-          <div className="preloader-title">SR GLOBAL VISAS &amp; IMMIGRATION</div>
-          <div className="preloader-status">PREPARING YOUR GLOBAL JOURNEY</div>
+          <div className="preloader-title">SR GLOBAL</div>
+          <div className="preloader-subtitle">VISAS AND IMMIGRATION</div>
 
-          <div className="preloader-bar-wrap">
+          <div className="preloader-status inline-icon-gap">
+            {loadPct >= 100 ? (
+              <>
+                <CheckCircleIcon className="ui-icon-sm" />
+                <span>READY FOR TAKEOFF</span>
+              </>
+            ) : loadPct >= 70 ? (
+              <span>VERIFYING REVIEWS &amp; DESK</span>
+            ) : loadPct >= 40 ? (
+              <span>LOADING DESTINATIONS &amp; ROUTES</span>
+            ) : (
+              <span>CONNECTING GLOBAL VISA NETWORK</span>
+            )}
+          </div>
+
+          <div className="preloader-route-row">
+            <span className="route-code">HYD</span>
             <div className="preloader-track">
               <div className="preloader-fill" style={{ width: `${loadPct}%` }} />
+              <span
+                className="route-plane-marker"
+                style={{ left: `calc(${loadPct}% - 10px)` }}
+                aria-hidden="true"
+              >
+                <PlaneIcon className="ui-icon-sm" />
+              </span>
             </div>
+            <span className="route-code">GLOBAL</span>
+          </div>
+
+          <div className="preloader-pct-row">
+            <span>Loading Experience</span>
             <span className="preloader-pct">{loadPct}%</span>
           </div>
         </div>
@@ -516,30 +612,42 @@ export default function App() {
                   style={{ '--delay': `${idx * 70}ms` }}
                   onMouseMove={handleCardSpotlight}
                 >
-                  <div className="service-top-row">
-                    <span className="service-tag">{service.badge}</span>
-                    <span className="service-icon-dot" aria-hidden="true">
-                      <ServiceIcon id={service.id} className="ui-icon-lg" />
-                    </span>
+                  <div className="service-media-wrap">
+                    <img
+                      src={service.image}
+                      alt={service.imageAlt}
+                      className="service-media-img"
+                      loading="lazy"
+                    />
+                    <div className="service-media-overlay" aria-hidden="true" />
+                    <div className="service-media-top">
+                      <span className="service-tag">{service.badge}</span>
+                      <span className="service-icon-dot" aria-hidden="true">
+                        <ServiceIcon id={service.id} className="ui-icon-lg" />
+                      </span>
+                    </div>
                   </div>
-                  <h3>{service.title}</h3>
-                  <p>{service.summary}</p>
-                  <ul className="service-list">
-                    {service.bullets.map((bullet) => (
-                      <li key={bullet}>
-                        <CheckIcon className="service-list-icon" />
-                        <span>{bullet}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <button
-                    type="button"
-                    className="service-action-btn"
-                    onClick={() => handleSelectService(service.title)}
-                  >
-                    <span>Consult for {service.title}</span>
-                    <ArrowRightIcon className="ui-icon-sm" />
-                  </button>
+
+                  <div className="service-card-body">
+                    <h3>{service.title}</h3>
+                    <p>{service.summary}</p>
+                    <ul className="service-list">
+                      {service.bullets.map((bullet) => (
+                        <li key={bullet}>
+                          <CheckIcon className="service-list-icon" />
+                          <span>{bullet}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <button
+                      type="button"
+                      className="service-action-btn"
+                      onClick={() => handleSelectService(service.title)}
+                    >
+                      <span>Consult for {service.title}</span>
+                      <ArrowRightIcon className="ui-icon-sm" />
+                    </button>
+                  </div>
                 </article>
               ))}
             </div>

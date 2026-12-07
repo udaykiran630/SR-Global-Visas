@@ -1,3 +1,10 @@
+import embassyPrepImg from '../assets/services/embassy-prep.jpg';
+import postLandingImg from '../assets/services/post-landing.jpg';
+import prMigrationImg from '../assets/services/pr-migration.jpg';
+import studentVisaImg from '../assets/services/student-visa.jpg';
+import touristVisitImg from '../assets/services/tourist-visit.jpg';
+import workPermitsImg from '../assets/services/work-permits.jpg';
+
 export const CONTACT_INFO = {
   brandName: 'SR GLOBAL VISAS & IMMIGRATION',
   shortBrand: 'SR GLOBAL',
@@ -66,6 +73,8 @@ export const SERVICES = [
     id: 'student-visa',
     badge: 'MOST POPULAR',
     title: 'Student Visas',
+    image: studentVisaImg,
+    imageAlt: 'Historic university library for international Master’s and Bachelor’s students',
     accent: 'yellow',
     summary:
       "End-to-end university shortlisting, SOP & LOR review, financial documentation, and fast-track student visa filing for Bachelor's & Master's programs.",
@@ -79,6 +88,8 @@ export const SERVICES = [
     id: 'work-permits',
     badge: 'CAREER MOBILITY',
     title: 'Work & Skilled Visas',
+    image: workPermitsImg,
+    imageAlt: 'London financial district skyline for skilled work permits',
     accent: 'cyan',
     summary:
       'Structured documentation, job-seeker permit guidance, and employer-sponsored visa filing for qualified professionals moving abroad.',
@@ -92,6 +103,8 @@ export const SERVICES = [
     id: 'pr-migration',
     badge: 'SETTLE ABROAD',
     title: 'Permanent Residency',
+    image: prMigrationImg,
+    imageAlt: 'Toronto skyline at dusk representing permanent residency destinations',
     accent: 'orange',
     summary:
       'Points eligibility assessment, skills evaluation, and complete PR application management with clear milestone tracking.',
@@ -105,6 +118,8 @@ export const SERVICES = [
     id: 'tourist-visit',
     badge: 'FAST APPROVAL',
     title: 'Tourist & Visit Visas',
+    image: touristVisitImg,
+    imageAlt: 'Colosseum in Rome illuminated at sunset for Schengen tourist travel',
     accent: 'mint',
     summary:
       'Stress-free visitor, family-reunion, and business travel visas with clean itineraries, invitation letters, and embassy slot booking.',
@@ -118,6 +133,8 @@ export const SERVICES = [
     id: 'embassy-prep',
     badge: 'ZERO STRESS',
     title: 'Documentation & Mock Interviews',
+    image: embassyPrepImg,
+    imageAlt: 'Passport and global route map for visa documentation and embassy interviews',
     accent: 'yellow',
     summary:
       'Thorough verification of bank statements, affidavits, cover letters, and realistic 1-on-1 embassy mock interviews so you walk in confident.',
@@ -131,6 +148,8 @@ export const SERVICES = [
     id: 'post-landing',
     badge: 'START TO FINISH',
     title: 'Pre-Departure & Travel Desk',
+    image: postLandingImg,
+    imageAlt: 'Commercial airplane wing above golden clouds for pre-departure travel support',
     accent: 'cyan',
     summary:
       'Practical support even after your visa is stamped — from forex cards and accommodation guidance to airport readiness.',

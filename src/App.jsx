@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import heroBg from './assets/hero-bg.jpg';
 import srLogo from './assets/sr-logo.png';
 import {
@@ -12,15 +12,14 @@ import {
   SERVICES,
 } from './data/siteData';
 
-const ACCENT_BG = {
-  yellow: 'bg-yellow',
-  cyan: 'bg-cyan',
-  orange: 'bg-orange',
-  mint: 'bg-mint',
-};
+const DEST_FILTERS = ['All', 'Study', 'Work & PR', 'Visit'];
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [navScrolled, setNavScrolled] = useState(false);
+  const [destFilter, setDestFilter] = useState('All');
+  const [heroTilt, setHeroTilt] = useState({ rx: 0, ry: 0 });
   const [formState, setFormState] = useState({
     name: '',
     phone: '',
@@ -29,11 +28,57 @@ export default function App() {
     notes: '',
   });
   const [submittedNotice, setSubmittedNotice] = useState('');
+  const rootRef = useRef(null);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const top = window.scrollY;
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      setNavScrolled(top > 24);
+      setScrollProgress(docHeight > 0 ? Math.min(100, (top / docHeight) * 100) : 0);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const nodes = rootRef.current?.querySelectorAll('.reveal');
+    if (!nodes?.length) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+    );
+
+    nodes.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [destFilter]);
+
+  const handleHeroMove = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    setHeroTilt({ rx: (-y * 10).toFixed(2), ry: (x * 12).toFixed(2) });
+  };
+
+  const handleCardSpotlight = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+    event.currentTarget.style.setProperty('--my', `${event.clientY - rect.top}px`);
+  };
 
   const handleSelectService = (serviceTitle) => {
     setFormState((prev) => ({ ...prev, visaType: serviceTitle }));
-    const contactEl = document.getElementById('contact');
-    contactEl?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const buildInquiryBody = () =>
@@ -61,17 +106,27 @@ export default function App() {
     );
     const body = encodeURIComponent(buildInquiryBody());
     window.location.href = `${CONTACT_INFO.emailHref}?subject=${subject}&body=${body}`;
-    setSubmittedNotice('Opening your email app addressed to srglobalvisas@gmail.com.');
+    setSubmittedNotice('Opening your email client addressed to srglobalvisas@gmail.com.');
   };
 
+  const filteredDestinations =
+    destFilter === 'All'
+      ? DESTINATIONS
+      : DESTINATIONS.filter((item) => item.category === destFilter);
+
   return (
-    <div className="page-shell">
-      {/* ==================== STICKY TOP NAVBAR ==================== */}
-      <header className="top-nav">
+    <div ref={rootRef}>
+      <div className="scroll-progress" style={{ width: `${scrollProgress}%` }} aria-hidden="true" />
+
+      {/* ==================== GLASSMORPHIC NAVBAR ==================== */}
+      <header className={`top-nav ${navScrolled ? 'is-scrolled' : ''}`}>
         <div className="top-nav-inner">
           <a href="#home" className="nav-brand" onClick={() => setMenuOpen(false)}>
             <img src={srLogo} alt="SR Global Visas Logo" className="nav-logo" />
-            <span className="nav-brand-badge">SR GLOBAL VISAS</span>
+            <span className="nav-brand-text">
+              <span className="nav-brand-title">SR GLOBAL VISAS</span>
+              <span className="nav-brand-sub">AND IMMIGRATION</span>
+            </span>
           </a>
 
           <button
@@ -81,7 +136,7 @@ export default function App() {
             aria-label="Toggle navigation menu"
             onClick={() => setMenuOpen((prev) => !prev)}
           >
-            {menuOpen ? 'CLOSE ✕' : 'MENU ☰'}
+            {menuOpen ? 'Close ✕' : 'Menu ☰'}
           </button>
 
           <nav
@@ -92,10 +147,10 @@ export default function App() {
               <a
                 key={item.href}
                 href={item.href}
-                className={`nav-link-btn ${item.label === 'CONTACT' ? 'nav-link-cta' : ''}`}
+                className={item.label === 'CONTACT' ? 'nav-link-cta' : 'nav-link'}
                 onClick={() => setMenuOpen(false)}
               >
-                {item.label}
+                {item.label === 'CONTACT' ? 'Free Assessment →' : item.label}
               </a>
             ))}
           </nav>
@@ -103,94 +158,142 @@ export default function App() {
       </header>
 
       <main>
-        {/* ==================== SPLIT NEO-BRUTALIST HERO ==================== */}
-        <section id="home" className="hero-split" aria-label="SR Global Visas & Immigration Hero">
-          <div className="hero-left">
-            <span className="sticker sticker-year">2026</span>
-            <span className="sticker sticker-tagline">GLOBAL VISAS</span>
-            <span className="sticker sticker-vertical" aria-hidden="true">
-              START NOW!
-            </span>
+        {/* ==================== MODERN ANIMATED HERO ==================== */}
+        <section id="home" className="hero-modern" aria-label="SR Global Visas & Immigration Hero">
+          <div
+            className="hero-bg-layer"
+            style={{ backgroundImage: `url(${heroBg})` }}
+            aria-hidden="true"
+          />
+          <div className="hero-grid-overlay" aria-hidden="true" />
+          <div className="ambient-orb orb-green" aria-hidden="true" />
+          <div className="ambient-orb orb-yellow" aria-hidden="true" />
+          <div className="ambient-orb orb-blue" aria-hidden="true" />
 
-            <div className="hero-chevrons" aria-hidden="true">
-              <span className="chevron-cyan">&laquo;</span>
-              <span className="chevron-orange">&laquo;</span>
-              <span className="chevron-ink">&laquo;</span>
-            </div>
-
-            <div className="comic-polaroid">
-              <div className="comic-art-box">
-                <div className="comic-badge-row">
-                  <img
-                    src={srLogo}
-                    alt="SR Global Visas & Immigration seal"
-                    className="comic-seal"
-                  />
-                  <span className="comic-stamp">5/5 ★ VERIFIED</span>
-                </div>
-                <img
-                  src={heroBg}
-                  alt="Global landmarks, airplane and passport"
-                  className="comic-hero-img"
-                />
+          <div className="hero-container">
+            <div>
+              <div className="hero-pill">
+                <span className="live-pulse-dot" aria-hidden="true" />
+                <span>HYDERABAD&apos;S TRUSTED VISAS &amp; IMMIGRATION CONSULTANCY</span>
               </div>
-              <div className="comic-caption">
-                <span className="comic-caption-title">YOUR GLOBAL ADVENTURE</span>
-                <a href="#services" className="comic-caption-sub">
-                  SCROLL DOWN ↓
+
+              <h1 className="hero-headline">
+                SR GLOBAL
+                <span className="hero-gradient-text">VISAS &amp; IMMIGRATION</span>
+              </h1>
+
+              <p className="hero-lead">
+                Seamless global mobility from <strong>Banjara Hills, Hyderabad</strong>. Whether
+                it&apos;s a Master&apos;s student visa in Europe processed smoothly in one month, a
+                skilled work permit, permanent residency, or visitor visa — our supportive team
+                guides you clearly at every step.
+              </p>
+
+              <div className="hero-address-chip">
+                <span aria-hidden="true">📍</span>
+                <span>
+                  <strong>Workafella:</strong> {CONTACT_INFO.addressLines.join(', ')}
+                </span>
+              </div>
+
+              <div className="hero-actions">
+                <a href="#services" className="btn-modern btn-primary-glow">
+                  Explore Visa Services →
+                </a>
+                <a href={CONTACT_INFO.phoneHref} className="btn-modern btn-glass">
+                  📞 {CONTACT_INFO.phoneDisplay}
+                </a>
+                <a href="#reviews" className="btn-modern btn-yellow-soft">
+                  5/5 Client Reviews ★
                 </a>
               </div>
             </div>
 
-            <div className="hero-target-ring" aria-hidden="true" />
-          </div>
+            <div className="hero-showcase-wrap">
+              <div
+                className="hero-glass-card"
+                onMouseMove={handleHeroMove}
+                onMouseLeave={() => setHeroTilt({ rx: 0, ry: 0 })}
+                style={{
+                  transform: `rotateX(${heroTilt.rx}deg) rotateY(${heroTilt.ry}deg)`,
+                }}
+              >
+                <div className="floating-chip chip-top">
+                  <span style={{ color: '#16a34a' }}>●</span>
+                  <span>Europe Student Visa · 1 Month</span>
+                </div>
 
-          <div className="hero-right">
-            <span className="hero-kicker">
-              #1 TRUSTED VISAS &amp; IMMIGRATION CONSULTANCY IN HYDERABAD
-            </span>
+                <div className="showcase-image-box">
+                  <img
+                    src={heroBg}
+                    alt="World landmarks, commercial aircraft, globe map and passport"
+                  />
+                  <div className="showcase-overlay-grad" />
 
-            <h1 className="hero-boxed-title">
-              <span className="title-box-white">SR GLOBAL</span>
-              <span className="title-box-black">VISAS &amp; IMMIGRATION</span>
-            </h1>
+                  <div className="showcase-top-row">
+                    <img
+                      src={srLogo}
+                      alt="SR Global Visas & Immigration Seal"
+                      className="showcase-seal"
+                    />
+                    <span className="showcase-live-badge">5.0 ★ VERIFIED DESK</span>
+                  </div>
 
-            <div className="hero-ticker-bar">
-              STUDENT VISAS · WORK PERMITS · PR &amp; MIGRATION · TOURIST VISAS · EUROPE · UK · USA
-              · CANADA
+                  <svg
+                    className="flight-arc-svg"
+                    viewBox="0 0 420 90"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M 15 74 C 115 16, 285 16, 395 40"
+                      stroke="rgba(254, 240, 138, 0.35)"
+                      strokeWidth="2.5"
+                      strokeDasharray="6 7"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      className="flight-trail-glow"
+                      d="M 15 74 C 115 16, 285 16, 395 40"
+                      stroke="url(#flightGrad)"
+                      strokeWidth="4"
+                      strokeLinecap="round"
+                    />
+                    <defs>
+                      <linearGradient id="flightGrad" x1="0" y1="0" x2="420" y2="0">
+                        <stop offset="0%" stopColor="#4ade80" />
+                        <stop offset="100%" stopColor="#fef08a" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                </div>
+
+                <div className="showcase-metrics">
+                  <div className="mini-metric">
+                    <strong>5.0 / 5</strong>
+                    <span>Client Rating</span>
+                  </div>
+                  <div className="mini-metric">
+                    <strong>30 Days</strong>
+                    <span>Europe Process</span>
+                  </div>
+                  <div className="mini-metric">
+                    <strong>25+</strong>
+                    <span>Destinations</span>
+                  </div>
+                </div>
+
+                <div className="floating-chip chip-bottom">
+                  <span>✓</span>
+                  <span>Your Global Adventure Starts Now</span>
+                </div>
+              </div>
             </div>
-
-            <div className="hero-summary-card">
-              <p>
-                <strong>SR Global Visas &amp; Immigration</strong> is your dedicated international
-                mobility partner in Banjara Hills, Hyderabad. From Master&apos;s student visas in
-                Europe completed in as fast as one month to skilled work permits, permanent
-                residency, and tourist visas — we guide every step with clear communication and
-                stress-free documentation.
-              </p>
-              <p className="hero-summary-address">
-                📍 {CONTACT_INFO.addressLines.join(', ')}
-              </p>
-            </div>
-
-            <div className="hero-cta-row">
-              <a href="#services" className="brutal-btn btn-orange">
-                OUR SERVICES &rarr;
-              </a>
-              <a href={CONTACT_INFO.phoneHref} className="brutal-btn btn-white">
-                📞 {CONTACT_INFO.phoneDisplay}
-              </a>
-              <a href="#reviews" className="brutal-btn btn-yellow">
-                CLIENT REVIEWS ★
-              </a>
-            </div>
-
-            <div className="hero-starburst" aria-hidden="true" />
           </div>
         </section>
 
-        {/* ==================== SCROLLING MARQUEE ==================== */}
-        <div className="marquee-strip" aria-hidden="true">
+        {/* ==================== KINETIC MARQUEE ==================== */}
+        <div className="marquee-band" aria-hidden="true">
           <div className="marquee-track">
             {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
               <span key={`${item}-${idx}`} className="marquee-item">
@@ -200,110 +303,134 @@ export default function App() {
           </div>
         </div>
 
-        {/* ==================== ABOUT & 4-STEP PROCESS ==================== */}
-        <section id="about" className="section-block section-cream">
+        {/* ==================== ABOUT & PROCESS (WHITE SECTION) ==================== */}
+        <section id="about" className="section-wrap section-white">
           <div className="container">
-            <div className="section-head">
+            <div className="section-header reveal">
               <div>
-                <span className="section-eyebrow">WHY SR GLOBAL</span>
-                <h2 className="section-title">CLEAR PROCESS. REAL RESULTS.</h2>
+                <span className="eyebrow-badge eyebrow-light">Why SR Global Visas</span>
+                <h2 className="section-title">Clear Guidance. Zero Stress.</h2>
               </div>
-              <p className="section-desc">
-                Clients consistently praise our polite, supportive team for explaining every
-                requirement clearly, answering every question patiently, and keeping visa filing
-                stress-free.
+              <p className="section-subtitle">
+                Recognized by clients for polite, responsive support — we explain every embassy
+                requirement clearly and stand with you from profile evaluation to passport stamping.
               </p>
             </div>
 
             <div className="stats-grid">
-              {HIGHLIGHTS.map((stat) => (
-                <div key={stat.label} className={`stat-card ${ACCENT_BG[stat.accent]}`}>
-                  <div className="stat-value">{stat.value}</div>
-                  <div className="stat-label">{stat.label}</div>
+              {HIGHLIGHTS.map((stat, idx) => (
+                <div
+                  key={stat.label}
+                  className="stat-tile reveal"
+                  style={{ '--delay': `${idx * 80}ms` }}
+                >
+                  <div className="stat-number">{stat.value}</div>
+                  <div className="stat-caption">{stat.label}</div>
                 </div>
               ))}
             </div>
 
-            <div className="process-grid">
-              {PROCESS_STEPS.map((item) => (
-                <article key={item.step} className="process-card">
-                  <div className={`process-top ${ACCENT_BG[item.accent]}`}>
-                    <span>STEP {item.step}</span>
-                    <span>→</span>
-                  </div>
-                  <div className="process-body">
-                    <h3>{item.title}</h3>
-                    <p>{item.detail}</p>
-                  </div>
+            <div className="process-timeline">
+              {PROCESS_STEPS.map((item, idx) => (
+                <article
+                  key={item.step}
+                  className="process-step-card reveal"
+                  style={{ '--delay': `${idx * 90}ms` }}
+                >
+                  <div className="step-badge">{item.step}</div>
+                  <h3>{item.title}</h3>
+                  <p>{item.detail}</p>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ==================== VISA SERVICES ==================== */}
-        <section id="services" className="section-block section-yellow">
+        {/* ==================== VISA SERVICES (SOFT GRAY + MOUSE SPOTLIGHT) ==================== */}
+        <section id="services" className="section-wrap section-gray">
           <div className="container">
-            <div className="section-head">
+            <div className="section-header reveal">
               <div>
-                <span className="section-eyebrow">OUR SERVICES</span>
-                <h2 className="section-title">COMPLETE VISA &amp; IMMIGRATION SOLUTIONS</h2>
+                <span className="eyebrow-badge eyebrow-light">Our Visa Services</span>
+                <h2 className="section-title">Tailored Global Mobility Solutions</h2>
               </div>
-              <p className="section-desc">
-                Select any service below to start a personalized assessment with our Hyderabad
-                consultancy desk.
+              <p className="section-subtitle">
+                Hover to explore and click any category to pre-fill your free visa assessment.
               </p>
             </div>
 
             <div className="services-grid">
-              {SERVICES.map((service) => (
-                <article key={service.id} className="service-card">
-                  <div className={`service-card-head ${ACCENT_BG[service.accent]}`}>
-                    <span className="service-badge">{service.badge}</span>
-                    <span aria-hidden="true">✦</span>
+              {SERVICES.map((service, idx) => (
+                <article
+                  key={service.id}
+                  className="spotlight-card reveal"
+                  style={{ '--delay': `${idx * 70}ms` }}
+                  onMouseMove={handleCardSpotlight}
+                >
+                  <div className="service-top-row">
+                    <span className="service-tag">{service.badge}</span>
+                    <span className="service-icon-dot" aria-hidden="true">
+                      ✦
+                    </span>
                   </div>
-                  <div className="service-card-body">
-                    <h3>{service.title}</h3>
-                    <p>{service.summary}</p>
-                    <ul className="service-bullets">
-                      {service.bullets.map((bullet) => (
-                        <li key={bullet}>{bullet}</li>
-                      ))}
-                    </ul>
-                    <button
-                      type="button"
-                      className="brutal-btn btn-black"
-                      onClick={() => handleSelectService(service.title)}
-                    >
-                      CONSULT FOR THIS VISA →
-                    </button>
-                  </div>
+                  <h3>{service.title}</h3>
+                  <p>{service.summary}</p>
+                  <ul className="service-list">
+                    {service.bullets.map((bullet) => (
+                      <li key={bullet}>{bullet}</li>
+                    ))}
+                  </ul>
+                  <button
+                    type="button"
+                    className="service-action-btn"
+                    onClick={() => handleSelectService(service.title)}
+                  >
+                    Consult for {service.title} →
+                  </button>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ==================== GLOBAL DESTINATIONS ==================== */}
-        <section id="destinations" className="section-block section-white">
+        {/* ==================== DESTINATIONS (DARK BLUE + INTERACTIVE FILTER) ==================== */}
+        <section id="destinations" className="section-wrap section-dark">
+          <div className="ambient-orb orb-green" style={{ opacity: 0.45 }} aria-hidden="true" />
+          <div className="ambient-orb orb-yellow" style={{ opacity: 0.35 }} aria-hidden="true" />
+
           <div className="container">
-            <div className="section-head">
+            <div className="section-header reveal">
               <div>
-                <span className="section-eyebrow">GLOBAL REACH</span>
-                <h2 className="section-title">TOP IMMIGRATION &amp; STUDY DESTINATIONS</h2>
+                <span className="eyebrow-badge eyebrow-dark">Global Destinations</span>
+                <h2 className="section-title">Where Will Your Journey Take You?</h2>
               </div>
-              <p className="section-desc">
-                Dedicated country specialists across Europe, the UK, North America, Australia, and
-                the Middle East.
-              </p>
+
+              <div className="filter-tabs" role="tablist" aria-label="Filter destinations">
+                {DEST_FILTERS.map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    role="tab"
+                    aria-selected={destFilter === tab}
+                    className={`filter-tab ${destFilter === tab ? 'is-active' : ''}`}
+                    onClick={() => setDestFilter(tab)}
+                  >
+                    {tab}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="destinations-grid">
-              {DESTINATIONS.map((dest) => (
-                <article key={dest.code} className="destination-card">
-                  <div className={`dest-code ${ACCENT_BG[dest.accent]}`}>{dest.code}</div>
+              {filteredDestinations.map((dest, idx) => (
+                <article
+                  key={dest.code}
+                  className="dest-glass-card reveal"
+                  style={{ '--delay': `${idx * 70}ms` }}
+                >
+                  <div className="dest-code-pill">{dest.code}</div>
                   <div>
-                    <span className="dest-tag">{dest.tag}</span>
+                    <span className="dest-tag-chip">{dest.tag}</span>
                     <h3>{dest.name}</h3>
                     <p>{dest.visas}</p>
                   </div>
@@ -313,46 +440,55 @@ export default function App() {
           </div>
         </section>
 
-        {/* ==================== COMPLETE VERIFIED CLIENT REVIEWS (IMAGES 2 & 3) ==================== */}
-        <section id="reviews" className="section-block section-cyan">
+        {/* ==================== COMPLETE CLIENT REVIEWS (WHITE + GRAY, IMAGES 2 & 3) ==================== */}
+        <section id="reviews" className="section-wrap section-gray">
           <div className="container">
-            <div className="section-head">
+            <div className="section-header reveal">
               <div>
-                <span className="section-eyebrow">CLIENT TESTIMONIALS</span>
-                <h2 className="section-title">WHAT OUR CLIENTS SAY</h2>
+                <span className="eyebrow-badge eyebrow-light">Verified Client Stories</span>
+                <h2 className="section-title">Real Words From Approved Clients</h2>
               </div>
 
-              <div className="rating-summary-pill">
-                <span className="rating-stars" aria-label="5 out of 5 stars">
+              <div className="rating-pill-modern">
+                <span className="rating-pill-stars" aria-label="5 out of 5 stars">
                   ★★★★★
                 </span>
-                <span>5/5 STAR RATED CONSULTANCY</span>
+                <span>5/5 Star Rated Consultancy</span>
               </div>
             </div>
 
             <div className="reviews-grid">
-              {REVIEWS.map((review) => (
-                <article key={review.id} className="review-card">
-                  <div className={`review-head ${ACCENT_BG[review.accent]}`}>
-                    <span className="review-stars-badge" aria-label="5 out of 5 stars">
+              {REVIEWS.map((review, idx) => (
+                <article
+                  key={review.id}
+                  className="review-modern-card reveal"
+                  style={{ '--delay': `${idx * 90}ms` }}
+                >
+                  <div className="review-top">
+                    <span className="review-stars-pill" aria-label="5 out of 5 stars">
                       ★★★★★
                     </span>
-                    <span className="review-verified">VERIFIED REVIEW</span>
+                    <span className="review-verified-pill">✓ Verified Review</span>
                   </div>
 
-                  <div className="review-body">
-                    {review.paragraphs.map((paragraph, idx) => (
-                      <p key={idx}>{paragraph}</p>
+                  <div className="review-content">
+                    {review.paragraphs.map((paragraph, pIdx) => (
+                      <p key={pIdx}>{paragraph}</p>
                     ))}
                     {review.signOff && <p className="review-signoff">{review.signOff}</p>}
                   </div>
 
-                  <footer className="review-footer">
-                    <div>
-                      <div className="review-author">— {review.author}</div>
-                      <div className="review-role">{review.role}</div>
+                  <footer className="review-meta-footer">
+                    <div className="review-avatar">
+                      <div className="review-initial" aria-hidden="true">
+                        {review.author.charAt(0)}
+                      </div>
+                      <div>
+                        <div className="review-author-name">— {review.author}</div>
+                        <div className="review-author-role">{review.role}</div>
+                      </div>
                     </div>
-                    <span className="review-time">{review.timestamp}</span>
+                    <span className="review-timestamp">{review.timestamp}</span>
                   </footer>
                 </article>
               ))}
@@ -360,66 +496,66 @@ export default function App() {
           </div>
         </section>
 
-        {/* ==================== OFFICE ADDRESS & CONTACT (IMAGE 4) ==================== */}
-        <section id="contact" className="section-block section-cream">
+        {/* ==================== OFFICE ADDRESS & CONSULTATION (DARK BLUE, IMAGE 4) ==================== */}
+        <section id="contact" className="section-wrap section-dark">
           <div className="container">
-            <div className="section-head">
+            <div className="section-header reveal">
               <div>
-                <span className="section-eyebrow">VISIT OR MESSAGE US</span>
-                <h2 className="section-title">OFFICE ADDRESS &amp; FREE CONSULTATION</h2>
+                <span className="eyebrow-badge eyebrow-dark">Visit or Connect</span>
+                <h2 className="section-title">Office Address &amp; Free Consultation</h2>
               </div>
-              <p className="section-desc">
-                Visit our Banjara Hills office in Hyderabad or book an instant consultation over
-                phone, WhatsApp, or email.
+              <p className="section-subtitle">
+                Meet our Hyderabad visa advisors in Erram Manzil, Banjara Hills or submit your
+                assessment request instantly via WhatsApp or Email.
               </p>
             </div>
 
             <div className="contact-grid">
-              <div className="contact-card">
-                <div className="address-highlight-box">
-                  <span className="address-box-label">OFFICIAL OFFICE ADDRESS</span>
-                  <address className="address-lines" style={{ fontStyle: 'normal' }}>
+              <div className="contact-glass-panel reveal">
+                <div className="address-banner-modern">
+                  <span className="address-pill-tag">OFFICIAL OFFICE ADDRESS</span>
+                  <address className="address-lines-modern" style={{ fontStyle: 'normal' }}>
                     {CONTACT_INFO.addressLines.map((line) => (
                       <div key={line}>{line}</div>
                     ))}
                   </address>
                 </div>
 
-                <div className="contact-actions-list">
-                  <a href={CONTACT_INFO.phoneHref} className="contact-tile">
-                    <span className="contact-tile-label">CALL DIRECTLY</span>
-                    <span className="contact-tile-value">{CONTACT_INFO.phoneDisplay}</span>
+                <div className="contact-tiles-grid">
+                  <a href={CONTACT_INFO.phoneHref} className="contact-glass-tile">
+                    <span>CALL DIRECTLY</span>
+                    <strong>{CONTACT_INFO.phoneDisplay}</strong>
                   </a>
 
-                  <a href={CONTACT_INFO.emailHref} className="contact-tile">
-                    <span className="contact-tile-label">EMAIL US</span>
-                    <span className="contact-tile-value">{CONTACT_INFO.email}</span>
+                  <a href={CONTACT_INFO.emailHref} className="contact-glass-tile">
+                    <span>EMAIL DESK</span>
+                    <strong>{CONTACT_INFO.email}</strong>
                   </a>
 
                   <a
                     href={CONTACT_INFO.whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="contact-tile"
+                    className="contact-glass-tile"
                   >
-                    <span className="contact-tile-label">WHATSAPP DESK</span>
-                    <span className="contact-tile-value">Chat on WhatsApp ↗</span>
+                    <span>WHATSAPP SUPPORT</span>
+                    <strong>Message Instantly ↗</strong>
                   </a>
 
                   <a
                     href={CONTACT_INFO.mapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="contact-tile"
+                    className="contact-glass-tile"
                   >
-                    <span className="contact-tile-label">DIRECTIONS</span>
-                    <span className="contact-tile-value">Open Google Maps ↗</span>
+                    <span>DIRECTIONS</span>
+                    <strong>Open Google Maps ↗</strong>
                   </a>
                 </div>
 
-                <div className="map-frame-wrap">
+                <div className="map-modern-wrap">
                   <iframe
-                    title="SR Global Visas & Immigration Office Location — Workafella Erram Manzil, Banjara Hills, Hyderabad"
+                    title="SR Global Visas & Immigration Office — Workafella Erram Manzil, Banjara Hills, Hyderabad"
                     src={CONTACT_INFO.mapsEmbedUrl}
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"
@@ -427,29 +563,29 @@ export default function App() {
                 </div>
               </div>
 
-              <form className="form-card" onSubmit={handleWhatsAppSubmit}>
+              <form className="form-white-panel reveal" onSubmit={handleWhatsAppSubmit}>
                 <div>
-                  <span className="section-eyebrow">BOOK A CALLBACK</span>
-                  <h3 style={{ fontFamily: "'Archivo Black', sans-serif", fontSize: '1.45rem' }}>
-                    START YOUR VISA APPLICATION
+                  <span className="eyebrow-badge eyebrow-light">Book Free Assessment</span>
+                  <h3 style={{ fontSize: '1.45rem', color: 'var(--blue-900)' }}>
+                    Start Your Visa Application
                   </h3>
                 </div>
 
                 <div className="form-grid">
                   <div className="form-field">
-                    <label htmlFor="applicant-name">YOUR FULL NAME</label>
+                    <label htmlFor="applicant-name">Full Name</label>
                     <input
                       id="applicant-name"
                       type="text"
                       required
-                      placeholder="e.g., Vinay / Karishma"
+                      placeholder="Enter your name"
                       value={formState.name}
                       onChange={(e) => setFormState({ ...formState, name: e.target.value })}
                     />
                   </div>
 
                   <div className="form-field">
-                    <label htmlFor="applicant-phone">PHONE / WHATSAPP NUMBER</label>
+                    <label htmlFor="applicant-phone">Phone / WhatsApp Number</label>
                     <input
                       id="applicant-phone"
                       type="tel"
@@ -461,7 +597,7 @@ export default function App() {
                   </div>
 
                   <div className="form-field">
-                    <label htmlFor="visa-type">VISA CATEGORY</label>
+                    <label htmlFor="visa-type">Visa Category</label>
                     <select
                       id="visa-type"
                       value={formState.visaType}
@@ -476,7 +612,7 @@ export default function App() {
                   </div>
 
                   <div className="form-field">
-                    <label htmlFor="target-country">TARGET COUNTRY</label>
+                    <label htmlFor="target-country">Target Country</label>
                     <select
                       id="target-country"
                       value={formState.destination}
@@ -494,11 +630,11 @@ export default function App() {
                   </div>
 
                   <div className="form-field form-field-full">
-                    <label htmlFor="visa-notes">YOUR QUESTIONS OR TIMELINE</label>
+                    <label htmlFor="visa-notes">Questions or Target Intake</label>
                     <textarea
                       id="visa-notes"
                       rows="4"
-                      placeholder="Tell us about your intake, qualification, or travel dates..."
+                      placeholder="Share your education, work experience, or travel timeline..."
                       value={formState.notes}
                       onChange={(e) => setFormState({ ...formState, notes: e.target.value })}
                     />
@@ -506,30 +642,20 @@ export default function App() {
                 </div>
 
                 <div className="form-actions">
-                  <button type="submit" className="brutal-btn btn-orange">
-                    SEND VIA WHATSAPP →
+                  <button type="submit" className="btn-modern btn-primary-glow">
+                    Send via WhatsApp →
                   </button>
                   <button
                     type="button"
-                    className="brutal-btn btn-cyan"
+                    className="btn-modern btn-dark-blue"
                     onClick={handleEmailSubmit}
                   >
-                    SEND VIA EMAIL ✉
+                    Send via Email ✉
                   </button>
                 </div>
 
                 {submittedNotice && (
-                  <p
-                    role="status"
-                    style={{
-                      fontFamily: "'JetBrains Mono', monospace",
-                      fontSize: '0.8rem',
-                      fontWeight: 700,
-                      background: 'var(--mint)',
-                      border: '2px solid var(--ink)',
-                      padding: '8px 12px',
-                    }}
-                  >
+                  <p className="submit-notice" role="status">
                     ✓ {submittedNotice}
                   </p>
                 )}
@@ -546,20 +672,18 @@ export default function App() {
             <div className="footer-brand">
               <img src={srLogo} alt="SR Global Visas & Immigration" />
               <div>
-                <div className="footer-brand-title">{CONTACT_INFO.brandName}</div>
-                <div style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.75)' }}>
-                  {CONTACT_INFO.tagline}
-                </div>
+                <div className="footer-brand-name">{CONTACT_INFO.brandName}</div>
+                <div className="footer-tagline">{CONTACT_INFO.tagline}</div>
               </div>
             </div>
-            <p className="footer-note">
-              Trusted consultancy in Banjara Hills, Hyderabad for Student Visas, Skilled Work
-              Permits, Permanent Residency, and Visitor Visas worldwide.
+            <p style={{ fontSize: '0.88rem', maxWidth: '380px', color: 'var(--gray-400)' }}>
+              Trusted consultancy in Erram Manzil, Banjara Hills, Hyderabad for Student Visas, Work
+              Permits, Permanent Residency, and Tourist Visas worldwide.
             </p>
           </div>
 
           <div>
-            <div className="footer-heading">QUICK LINKS</div>
+            <div className="footer-col-title">QUICK NAVIGATION</div>
             <ul className="footer-list">
               {NAV_LINKS.map((link) => (
                 <li key={link.href}>
@@ -570,7 +694,7 @@ export default function App() {
           </div>
 
           <div>
-            <div className="footer-heading">HYDERABAD OFFICE</div>
+            <div className="footer-col-title">HYDERABAD OFFICE</div>
             <ul className="footer-list">
               {CONTACT_INFO.addressLines.map((line) => (
                 <li key={line}>{line}</li>
@@ -587,9 +711,9 @@ export default function App() {
 
         <div className="footer-bottom">
           <span>
-            © {new Date().getFullYear()} SR GLOBAL VISAS &amp; IMMIGRATION. ALL RIGHTS RESERVED.
+            © {new Date().getFullYear()} SR Global Visas &amp; Immigration. All rights reserved.
           </span>
-          <span>BANJARA HILLS MAIN ROAD · HYDERABAD - 500 004</span>
+          <span>Workafella · Erram Manzil · Banjara Hills · Hyderabad - 500 004</span>
         </div>
       </footer>
     </div>

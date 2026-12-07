@@ -7,11 +7,15 @@ import {
   CheckCircleIcon,
   CheckIcon,
   CloseIcon,
+  GlobeIcon,
+  HomeIcon,
+  LayersIcon,
   MailIcon,
   MapPinIcon,
   MenuIcon,
   MessageCircleIcon,
   PhoneIcon,
+  PlaneIcon,
   ServiceIcon,
   SmileIcon,
   StarIcon,
@@ -30,10 +34,21 @@ import {
 
 const DEST_FILTERS = ['All', 'Study', 'Work & PR', 'Visit'];
 
+const MOBILE_DOCK_TABS = [
+  { id: 'home', label: 'Home', href: '#home', Icon: HomeIcon },
+  { id: 'services', label: 'Services', href: '#services', Icon: LayersIcon },
+  { id: 'destinations', label: 'Countries', href: '#destinations', Icon: GlobeIcon },
+  { id: 'reviews', label: 'Reviews', href: '#reviews', Icon: StarIcon },
+  { id: 'contact', label: 'Contact', href: '#contact', Icon: MessageCircleIcon },
+];
+
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [navScrolled, setNavScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState('home');
+  const [loadPct, setLoadPct] = useState(18);
+  const [preloaderDone, setPreloaderDone] = useState(false);
   const [destFilter, setDestFilter] = useState('All');
   const [heroTilt, setHeroTilt] = useState({ rx: 0, ry: 0 });
   const [formState, setFormState] = useState({
@@ -46,13 +61,46 @@ export default function App() {
   const [submittedNotice, setSubmittedNotice] = useState('');
   const rootRef = useRef(null);
 
+  // Smooth branded preloader progression
   useEffect(() => {
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      setLoadPct(100);
+      setPreloaderDone(true);
+      return undefined;
+    }
+
+    let pct = 18;
+    const interval = window.setInterval(() => {
+      pct = Math.min(100, pct + 14);
+      setLoadPct(pct);
+      if (pct >= 100) {
+        window.clearInterval(interval);
+        window.setTimeout(() => setPreloaderDone(true), 220);
+      }
+    }, 110);
+
+    return () => window.clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const sectionIds = ['home', 'about', 'services', 'destinations', 'reviews', 'contact'];
     const handleScroll = () => {
       const top = window.scrollY;
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight;
       setNavScrolled(top > 24);
       setScrollProgress(docHeight > 0 ? Math.min(100, (top / docHeight) * 100) : 0);
+
+      const probe = top + 160;
+      let current = 'home';
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= probe) {
+          current = id;
+        }
+      }
+      setActiveSection(current === 'about' ? 'home' : current);
     };
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -132,9 +180,37 @@ export default function App() {
 
   return (
     <div ref={rootRef}>
+      {/* ==================== BRANDED LOADING ANIMATION ==================== */}
+      <div
+        className={`preloader-overlay ${preloaderDone ? 'is-done' : ''}`}
+        aria-hidden={preloaderDone}
+      >
+        <div className="preloader-card">
+          <div className="preloader-orbit">
+            <div className="preloader-ring" />
+            <div className="preloader-plane-orbit">
+              <div className="preloader-plane-dot">
+                <PlaneIcon className="ui-icon-sm" />
+              </div>
+            </div>
+            <img src={srLogo} alt="SR Global Visas" className="preloader-logo" />
+          </div>
+
+          <div className="preloader-title">SR GLOBAL VISAS &amp; IMMIGRATION</div>
+          <div className="preloader-status">PREPARING YOUR GLOBAL JOURNEY</div>
+
+          <div className="preloader-bar-wrap">
+            <div className="preloader-track">
+              <div className="preloader-fill" style={{ width: `${loadPct}%` }} />
+            </div>
+            <span className="preloader-pct">{loadPct}%</span>
+          </div>
+        </div>
+      </div>
+
       <div className="scroll-progress" style={{ width: `${scrollProgress}%` }} aria-hidden="true" />
 
-      {/* ==================== GLASSMORPHIC NAVBAR ==================== */}
+      {/* ==================== GLASSMORPHIC NAVBAR & MOBILE APP BAR ==================== */}
       <header className={`top-nav ${navScrolled ? 'is-scrolled' : ''}`}>
         <div className="top-nav-inner">
           <a href="#home" className="nav-brand" onClick={() => setMenuOpen(false)}>
@@ -145,16 +221,25 @@ export default function App() {
             </span>
           </a>
 
-          <button
-            type="button"
-            className="mobile-menu-toggle inline-icon-gap"
-            aria-expanded={menuOpen}
-            aria-label="Toggle navigation menu"
-            onClick={() => setMenuOpen((prev) => !prev)}
-          >
-            <span>{menuOpen ? 'Close' : 'Menu'}</span>
-            {menuOpen ? <CloseIcon className="ui-icon-sm" /> : <MenuIcon className="ui-icon-sm" />}
-          </button>
+          <div className="mobile-top-actions">
+            <a
+              href={CONTACT_INFO.phoneHref}
+              className="mobile-call-btn"
+              aria-label="Call SR Global Visas"
+            >
+              <PhoneIcon className="ui-icon-sm" />
+            </a>
+            <button
+              type="button"
+              className="mobile-menu-toggle"
+              aria-expanded={menuOpen}
+              aria-label="Toggle navigation menu"
+              onClick={() => setMenuOpen((prev) => !prev)}
+            >
+              <span>{menuOpen ? 'Close' : 'Menu'}</span>
+              {menuOpen ? <CloseIcon className="ui-icon-sm" /> : <MenuIcon className="ui-icon-sm" />}
+            </button>
+          </div>
 
           <nav
             className={`nav-links ${menuOpen ? 'is-open' : ''}`}
@@ -179,6 +264,27 @@ export default function App() {
                 )}
               </a>
             ))}
+
+            <div className="drawer-cta-row">
+              <a
+                href={CONTACT_INFO.phoneHref}
+                className="drawer-quick-btn"
+                onClick={() => setMenuOpen(false)}
+              >
+                <PhoneIcon className="ui-icon-sm" />
+                <span>Call Now</span>
+              </a>
+              <a
+                href={CONTACT_INFO.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="drawer-quick-btn"
+                onClick={() => setMenuOpen(false)}
+              >
+                <MessageCircleIcon className="ui-icon-sm" />
+                <span>WhatsApp</span>
+              </a>
+            </div>
           </nav>
         </div>
       </header>
@@ -313,6 +419,16 @@ export default function App() {
                   <div className="mini-metric">
                     <strong>25+</strong>
                     <span>Destinations</span>
+                  </div>
+                </div>
+
+                <div className="showcase-live-loader" aria-hidden="true">
+                  <div className="live-loader-head">
+                    <span>LIVE VISA PROCESSING DESK</span>
+                    <span>ACTIVE</span>
+                  </div>
+                  <div className="live-loader-track">
+                    <div className="live-loader-bar" />
                   </div>
                 </div>
 
@@ -796,6 +912,21 @@ export default function App() {
           <span>Workafella · Erram Manzil · Banjara Hills · Hyderabad - 500 004</span>
         </div>
       </footer>
+
+      {/* ==================== MOBILE BOTTOM APP NAVIGATION DOCK ==================== */}
+      <nav className="mobile-app-dock" aria-label="Mobile app bottom navigation">
+        {MOBILE_DOCK_TABS.map(({ id, label, href, Icon }) => (
+          <a
+            key={id}
+            href={href}
+            className={`dock-tab ${activeSection === id ? 'is-active' : ''}`}
+            onClick={() => setMenuOpen(false)}
+          >
+            <Icon className="ui-icon-lg" />
+            <span>{label}</span>
+          </a>
+        ))}
+      </nav>
     </div>
   );
 }

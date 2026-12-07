@@ -138,6 +138,43 @@ export function SparklesIcon({ className = 'ui-icon' }) {
   );
 }
 
+export function HomeIcon({ className = 'ui-icon' }) {
+  return (
+    <svg {...baseProps} className={className}>
+      <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+      <polyline points="9 22 9 12 15 12 15 22" />
+    </svg>
+  );
+}
+
+export function LayersIcon({ className = 'ui-icon' }) {
+  return (
+    <svg {...baseProps} className={className}>
+      <polygon points="12 2 2 7 12 12 22 7 12 2" />
+      <polyline points="2 17 12 22 22 17" />
+      <polyline points="2 12 12 17 22 12" />
+    </svg>
+  );
+}
+
+export function GlobeIcon({ className = 'ui-icon' }) {
+  return (
+    <svg {...baseProps} className={className}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+      <path d="M2 12h20" />
+    </svg>
+  );
+}
+
+export function PlaneIcon({ className = 'ui-icon' }) {
+  return (
+    <svg {...baseProps} className={className}>
+      <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
+    </svg>
+  );
+}
+
 export function ServiceIcon({ id, className = 'ui-icon' }) {
   switch (id) {
     case 'student-visa':

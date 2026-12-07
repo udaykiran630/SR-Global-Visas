@@ -2,6 +2,22 @@ import { useEffect, useRef, useState } from 'react';
 import heroBg from './assets/hero-bg.jpg';
 import srLogo from './assets/sr-logo.png';
 import {
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  CheckCircleIcon,
+  CheckIcon,
+  CloseIcon,
+  MailIcon,
+  MapPinIcon,
+  MenuIcon,
+  MessageCircleIcon,
+  PhoneIcon,
+  ServiceIcon,
+  SmileIcon,
+  StarIcon,
+  StarRow,
+} from './components/Icons';
+import {
   CONTACT_INFO,
   DESTINATIONS,
   HIGHLIGHTS,
@@ -102,7 +118,7 @@ export default function App() {
 
   const handleEmailSubmit = () => {
     const subject = encodeURIComponent(
-      `Visa Consultation Request — ${formState.visaType} (${formState.destination})`
+      `Visa Consultation Request - ${formState.visaType} (${formState.destination})`
     );
     const body = encodeURIComponent(buildInquiryBody());
     window.location.href = `${CONTACT_INFO.emailHref}?subject=${subject}&body=${body}`;
@@ -131,12 +147,13 @@ export default function App() {
 
           <button
             type="button"
-            className="mobile-menu-toggle"
+            className="mobile-menu-toggle inline-icon-gap"
             aria-expanded={menuOpen}
             aria-label="Toggle navigation menu"
             onClick={() => setMenuOpen((prev) => !prev)}
           >
-            {menuOpen ? 'Close ✕' : 'Menu ☰'}
+            <span>{menuOpen ? 'Close' : 'Menu'}</span>
+            {menuOpen ? <CloseIcon className="ui-icon-sm" /> : <MenuIcon className="ui-icon-sm" />}
           </button>
 
           <nav
@@ -147,10 +164,19 @@ export default function App() {
               <a
                 key={item.href}
                 href={item.href}
-                className={item.label === 'CONTACT' ? 'nav-link-cta' : 'nav-link'}
+                className={
+                  item.label === 'CONTACT' ? 'nav-link-cta inline-icon-gap' : 'nav-link'
+                }
                 onClick={() => setMenuOpen(false)}
               >
-                {item.label === 'CONTACT' ? 'Free Assessment →' : item.label}
+                {item.label === 'CONTACT' ? (
+                  <>
+                    <span>Free Assessment</span>
+                    <ArrowRightIcon className="ui-icon-sm" />
+                  </>
+                ) : (
+                  item.label
+                )}
               </a>
             ))}
           </nav>
@@ -185,12 +211,12 @@ export default function App() {
               <p className="hero-lead">
                 Seamless global mobility from <strong>Banjara Hills, Hyderabad</strong>. Whether
                 it&apos;s a Master&apos;s student visa in Europe processed smoothly in one month, a
-                skilled work permit, permanent residency, or visitor visa — our supportive team
+                skilled work permit, permanent residency, or visitor visa - our supportive team
                 guides you clearly at every step.
               </p>
 
               <div className="hero-address-chip">
-                <span aria-hidden="true">📍</span>
+                <MapPinIcon className="ui-icon" />
                 <span>
                   <strong>Workafella:</strong> {CONTACT_INFO.addressLines.join(', ')}
                 </span>
@@ -198,13 +224,16 @@ export default function App() {
 
               <div className="hero-actions">
                 <a href="#services" className="btn-modern btn-primary-glow">
-                  Explore Visa Services →
+                  <span>Explore Visa Services</span>
+                  <ArrowRightIcon className="ui-icon" />
                 </a>
                 <a href={CONTACT_INFO.phoneHref} className="btn-modern btn-glass">
-                  📞 {CONTACT_INFO.phoneDisplay}
+                  <PhoneIcon className="ui-icon" />
+                  <span>{CONTACT_INFO.phoneDisplay}</span>
                 </a>
                 <a href="#reviews" className="btn-modern btn-yellow-soft">
-                  5/5 Client Reviews ★
+                  <span>5/5 Client Reviews</span>
+                  <StarIcon className="ui-icon-sm" />
                 </a>
               </div>
             </div>
@@ -219,7 +248,7 @@ export default function App() {
                 }}
               >
                 <div className="floating-chip chip-top">
-                  <span style={{ color: '#16a34a' }}>●</span>
+                  <CheckCircleIcon className="ui-icon-sm" />
                   <span>Europe Student Visa · 1 Month</span>
                 </div>
 
@@ -236,7 +265,11 @@ export default function App() {
                       alt="SR Global Visas & Immigration Seal"
                       className="showcase-seal"
                     />
-                    <span className="showcase-live-badge">5.0 ★ VERIFIED DESK</span>
+                    <span className="showcase-live-badge inline-icon-gap">
+                      <span>5.0</span>
+                      <StarIcon className="ui-icon-sm" />
+                      <span>VERIFIED DESK</span>
+                    </span>
                   </div>
 
                   <svg
@@ -284,7 +317,7 @@ export default function App() {
                 </div>
 
                 <div className="floating-chip chip-bottom">
-                  <span>✓</span>
+                  <CheckCircleIcon className="ui-icon-sm" />
                   <span>Your Global Adventure Starts Now</span>
                 </div>
               </div>
@@ -312,7 +345,7 @@ export default function App() {
                 <h2 className="section-title">Clear Guidance. Zero Stress.</h2>
               </div>
               <p className="section-subtitle">
-                Recognized by clients for polite, responsive support — we explain every embassy
+                Recognized by clients for polite, responsive support - we explain every embassy
                 requirement clearly and stand with you from profile evaluation to passport stamping.
               </p>
             </div>
@@ -370,14 +403,17 @@ export default function App() {
                   <div className="service-top-row">
                     <span className="service-tag">{service.badge}</span>
                     <span className="service-icon-dot" aria-hidden="true">
-                      ✦
+                      <ServiceIcon id={service.id} className="ui-icon-lg" />
                     </span>
                   </div>
                   <h3>{service.title}</h3>
                   <p>{service.summary}</p>
                   <ul className="service-list">
                     {service.bullets.map((bullet) => (
-                      <li key={bullet}>{bullet}</li>
+                      <li key={bullet}>
+                        <CheckIcon className="service-list-icon" />
+                        <span>{bullet}</span>
+                      </li>
                     ))}
                   </ul>
                   <button
@@ -385,7 +421,8 @@ export default function App() {
                     className="service-action-btn"
                     onClick={() => handleSelectService(service.title)}
                   >
-                    Consult for {service.title} →
+                    <span>Consult for {service.title}</span>
+                    <ArrowRightIcon className="ui-icon-sm" />
                   </button>
                 </article>
               ))}
@@ -450,9 +487,7 @@ export default function App() {
               </div>
 
               <div className="rating-pill-modern">
-                <span className="rating-pill-stars" aria-label="5 out of 5 stars">
-                  ★★★★★
-                </span>
+                <StarRow className="star-row rating-pill-stars" />
                 <span>5/5 Star Rated Consultancy</span>
               </div>
             </div>
@@ -465,16 +500,30 @@ export default function App() {
                   style={{ '--delay': `${idx * 90}ms` }}
                 >
                   <div className="review-top">
-                    <span className="review-stars-pill" aria-label="5 out of 5 stars">
-                      ★★★★★
+                    <span className="review-stars-pill">
+                      <StarRow />
                     </span>
-                    <span className="review-verified-pill">✓ Verified Review</span>
+                    <span className="review-verified-pill inline-icon-gap">
+                      <CheckCircleIcon className="ui-icon-sm" />
+                      <span>Verified Review</span>
+                    </span>
                   </div>
 
                   <div className="review-content">
-                    {review.paragraphs.map((paragraph, pIdx) => (
-                      <p key={pIdx}>{paragraph}</p>
-                    ))}
+                    {review.paragraphs.map((paragraph, pIdx) => {
+                      const isLast = pIdx === review.paragraphs.length - 1;
+                      return (
+                        <p key={pIdx}>
+                          {paragraph}
+                          {isLast && review.hasSmileIcon && (
+                            <>
+                              {' '}
+                              <SmileIcon className="ui-icon-sm" />
+                            </>
+                          )}
+                        </p>
+                      );
+                    })}
                     {review.signOff && <p className="review-signoff">{review.signOff}</p>}
                   </div>
 
@@ -484,7 +533,7 @@ export default function App() {
                         {review.author.charAt(0)}
                       </div>
                       <div>
-                        <div className="review-author-name">— {review.author}</div>
+                        <div className="review-author-name">{review.author}</div>
                         <div className="review-author-role">{review.role}</div>
                       </div>
                     </div>
@@ -513,7 +562,10 @@ export default function App() {
             <div className="contact-grid">
               <div className="contact-glass-panel reveal">
                 <div className="address-banner-modern">
-                  <span className="address-pill-tag">OFFICIAL OFFICE ADDRESS</span>
+                  <span className="address-pill-tag inline-icon-gap">
+                    <MapPinIcon className="ui-icon-sm" />
+                    <span>OFFICIAL OFFICE ADDRESS</span>
+                  </span>
                   <address className="address-lines-modern" style={{ fontStyle: 'normal' }}>
                     {CONTACT_INFO.addressLines.map((line) => (
                       <div key={line}>{line}</div>
@@ -523,12 +575,18 @@ export default function App() {
 
                 <div className="contact-tiles-grid">
                   <a href={CONTACT_INFO.phoneHref} className="contact-glass-tile">
-                    <span>CALL DIRECTLY</span>
+                    <span className="inline-icon-gap">
+                      <PhoneIcon className="ui-icon-sm" />
+                      <span>CALL DIRECTLY</span>
+                    </span>
                     <strong>{CONTACT_INFO.phoneDisplay}</strong>
                   </a>
 
                   <a href={CONTACT_INFO.emailHref} className="contact-glass-tile">
-                    <span>EMAIL DESK</span>
+                    <span className="inline-icon-gap">
+                      <MailIcon className="ui-icon-sm" />
+                      <span>EMAIL DESK</span>
+                    </span>
                     <strong>{CONTACT_INFO.email}</strong>
                   </a>
 
@@ -538,8 +596,14 @@ export default function App() {
                     rel="noopener noreferrer"
                     className="contact-glass-tile"
                   >
-                    <span>WHATSAPP SUPPORT</span>
-                    <strong>Message Instantly ↗</strong>
+                    <span className="inline-icon-gap">
+                      <MessageCircleIcon className="ui-icon-sm" />
+                      <span>WHATSAPP SUPPORT</span>
+                    </span>
+                    <strong className="inline-icon-gap">
+                      <span>Message Instantly</span>
+                      <ArrowUpRightIcon className="ui-icon-sm" />
+                    </strong>
                   </a>
 
                   <a
@@ -548,14 +612,20 @@ export default function App() {
                     rel="noopener noreferrer"
                     className="contact-glass-tile"
                   >
-                    <span>DIRECTIONS</span>
-                    <strong>Open Google Maps ↗</strong>
+                    <span className="inline-icon-gap">
+                      <MapPinIcon className="ui-icon-sm" />
+                      <span>DIRECTIONS</span>
+                    </span>
+                    <strong className="inline-icon-gap">
+                      <span>Open Google Maps</span>
+                      <ArrowUpRightIcon className="ui-icon-sm" />
+                    </strong>
                   </a>
                 </div>
 
                 <div className="map-modern-wrap">
                   <iframe
-                    title="SR Global Visas & Immigration Office — Workafella Erram Manzil, Banjara Hills, Hyderabad"
+                    title="SR Global Visas & Immigration Office - Workafella Erram Manzil, Banjara Hills, Hyderabad"
                     src={CONTACT_INFO.mapsEmbedUrl}
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"
@@ -643,20 +713,24 @@ export default function App() {
 
                 <div className="form-actions">
                   <button type="submit" className="btn-modern btn-primary-glow">
-                    Send via WhatsApp →
+                    <MessageCircleIcon className="ui-icon" />
+                    <span>Send via WhatsApp</span>
+                    <ArrowRightIcon className="ui-icon-sm" />
                   </button>
                   <button
                     type="button"
                     className="btn-modern btn-dark-blue"
                     onClick={handleEmailSubmit}
                   >
-                    Send via Email ✉
+                    <MailIcon className="ui-icon" />
+                    <span>Send via Email</span>
                   </button>
                 </div>
 
                 {submittedNotice && (
-                  <p className="submit-notice" role="status">
-                    ✓ {submittedNotice}
+                  <p className="submit-notice inline-icon-gap" role="status">
+                    <CheckCircleIcon className="ui-icon" />
+                    <span>{submittedNotice}</span>
                   </p>
                 )}
               </form>
@@ -700,10 +774,16 @@ export default function App() {
                 <li key={line}>{line}</li>
               ))}
               <li>
-                <a href={CONTACT_INFO.phoneHref}>📞 {CONTACT_INFO.phoneDisplay}</a>
+                <a href={CONTACT_INFO.phoneHref} className="inline-icon-gap">
+                  <PhoneIcon className="ui-icon-sm" />
+                  <span>{CONTACT_INFO.phoneDisplay}</span>
+                </a>
               </li>
               <li>
-                <a href={CONTACT_INFO.emailHref}>✉ {CONTACT_INFO.email}</a>
+                <a href={CONTACT_INFO.emailHref} className="inline-icon-gap">
+                  <MailIcon className="ui-icon-sm" />
+                  <span>{CONTACT_INFO.email}</span>
+                </a>
               </li>
             </ul>
           </div>
@@ -711,7 +791,7 @@ export default function App() {
 
         <div className="footer-bottom">
           <span>
-            © {new Date().getFullYear()} SR Global Visas &amp; Immigration. All rights reserved.
+            &copy; {new Date().getFullYear()} SR Global Visas &amp; Immigration. All rights reserved.
           </span>
           <span>Workafella · Erram Manzil · Banjara Hills · Hyderabad - 500 004</span>
         </div>

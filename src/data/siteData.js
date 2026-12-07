@@ -248,8 +248,9 @@ export const REVIEWS = [
     paragraphs: [
       "I had a wonderful experience with this consultancy for my Master's student visa process to Europe. They guided me throughout the process and provided excellent support at every step. The entire process was completed smoothly within just one month, which was really impressive.",
       'Their team was very helpful, professional, responsive, and supportive. They cleared all my doubts and made the visa process stress-free.',
-      'I truly appreciate their dedication and guidance. I highly recommend this consultancy to anyone planning to study abroad. Thank you for making my dream come true! 😊',
+      'I truly appreciate their dedication and guidance. I highly recommend this consultancy to anyone planning to study abroad. Thank you for making my dream come true!',
     ],
+    hasSmileIcon: true,
     signOff: 'Regards, Karishma.A',
   },
   {

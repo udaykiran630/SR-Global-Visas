@@ -64,6 +64,46 @@ textarea {
   font-family: inherit;
 }
 
+.ui-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.ui-icon-sm {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.ui-icon-lg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.star-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ui-star-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.inline-icon-gap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
 /* ==================== SCROLL PROGRESS BAR ==================== */
 .scroll-progress {
   position: fixed;
@@ -734,9 +774,12 @@ textarea {
 }
 
 .marquee-item::after {
-  content: '✦';
-  color: var(--yellow-200);
-  font-size: 0.9rem;
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: var(--yellow-200);
 }
 
 @keyframes marqueeMove {
@@ -1053,16 +1096,17 @@ textarea {
 .service-list li {
   font-size: 0.87rem;
   color: var(--gray-700);
-  padding-left: 20px;
-  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
 }
 
-.service-list li::before {
-  content: '✓';
-  position: absolute;
-  left: 0;
+.service-list-icon {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
   color: var(--green-500);
-  font-weight: 800;
+  flex-shrink: 0;
 }
 
 .service-action-btn {

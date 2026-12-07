@@ -1554,19 +1554,27 @@ textarea {
   background: rgba(255, 255, 255, 0.1);
 }
 
-.dest-code-pill {
+.dest-flag-wrap {
   flex-shrink: 0;
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
-  display: grid;
-  place-items: center;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-weight: 800;
-  font-size: 1.05rem;
-  background: linear-gradient(135deg, var(--green-400), var(--yellow-200));
-  color: var(--blue-950);
-  box-shadow: 0 8px 20px rgba(34, 197, 94, 0.25);
+  width: 62px;
+  height: 44px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid rgba(254, 240, 138, 0.45);
+  box-shadow: 0 8px 20px rgba(2, 6, 20, 0.45);
+  background: var(--blue-900);
+}
+
+.dest-flag-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.dest-glass-card:hover .dest-flag-img {
+  transform: scale(1.08);
 }
 
 .dest-tag-chip {

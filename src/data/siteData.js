@@ -1,3 +1,9 @@
+import aeFlag from '../assets/flags/ae.svg';
+import auFlag from '../assets/flags/au.svg';
+import caFlag from '../assets/flags/ca.svg';
+import euFlag from '../assets/flags/eu.svg';
+import ukFlag from '../assets/flags/uk.svg';
+import usFlag from '../assets/flags/us.svg';
 import embassyPrepImg from '../assets/services/embassy-prep.jpg';
 import postLandingImg from '../assets/services/post-landing.jpg';
 import prMigrationImg from '../assets/services/pr-migration.jpg';
@@ -195,6 +201,7 @@ export const PROCESS_STEPS = [
 export const DESTINATIONS = [
   {
     code: 'EU',
+    flag: euFlag,
     name: 'Europe & Schengen',
     category: 'Study',
     tag: 'FAST 1-MONTH PROCESS',
@@ -203,6 +210,7 @@ export const DESTINATIONS = [
   },
   {
     code: 'UK',
+    flag: ukFlag,
     name: 'United Kingdom',
     category: 'Study',
     tag: 'STUDY & WORK',
@@ -211,6 +219,7 @@ export const DESTINATIONS = [
   },
   {
     code: 'CA',
+    flag: caFlag,
     name: 'Canada',
     category: 'Work & PR',
     tag: 'STUDY & PR',
@@ -219,6 +228,7 @@ export const DESTINATIONS = [
   },
   {
     code: 'US',
+    flag: usFlag,
     name: 'United States',
     category: 'Study',
     tag: 'F1 & B1/B2',
@@ -227,6 +237,7 @@ export const DESTINATIONS = [
   },
   {
     code: 'AU',
+    flag: auFlag,
     name: 'Australia',
     category: 'Work & PR',
     tag: 'SKILLED & STUDY',
@@ -235,6 +246,7 @@ export const DESTINATIONS = [
   },
   {
     code: 'AE',
+    flag: aeFlag,
     name: 'UAE & Middle East',
     category: 'Visit',
     tag: 'WORK & VISIT',

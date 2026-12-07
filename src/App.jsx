@@ -689,7 +689,14 @@ export default function App() {
                   className="dest-glass-card reveal"
                   style={{ '--delay': `${idx * 70}ms` }}
                 >
-                  <div className="dest-code-pill">{dest.code}</div>
+                  <div className="dest-flag-wrap">
+                    <img
+                      src={dest.flag}
+                      alt={`${dest.name} flag`}
+                      className="dest-flag-img"
+                      loading="lazy"
+                    />
+                  </div>
                   <div>
                     <span className="dest-tag-chip">{dest.tag}</span>
                     <h3>{dest.name}</h3>

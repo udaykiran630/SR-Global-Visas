@@ -32,6 +32,8 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 84px;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -39,7 +41,8 @@ body {
   color: var(--gray-900);
   background: var(--blue-950);
   line-height: 1.6;
-  overflow-x: hidden;
+  max-width: 100%;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -850,7 +853,9 @@ textarea {
   background: var(--blue-800);
 }
 
-/* ==================== 3D INTERACTIVE HERO VISUAL CARD ==================== */
+.hero-container > * {
+  min-width: 0;
+}
 .hero-showcase-wrap {
   perspective: 1100px;
   display: flex;
@@ -2063,21 +2068,21 @@ textarea {
 /* ==================== RESPONSIVE BREAKPOINTS ==================== */
 @media (max-width: 1080px) {
   .hero-container {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .stats-grid,
   .process-timeline {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .services-grid,
   .destinations-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .contact-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -2212,15 +2217,135 @@ textarea {
 
 @media (max-width: 640px) {
   .top-nav-inner {
-    padding: 10px 14px;
+    padding: 9px 12px;
+    gap: 8px;
+  }
+
+  .nav-brand {
+    flex: 1;
+    min-width: 0;
+    flex-shrink: 1;
+    gap: 8px;
+  }
+
+  .nav-logo {
+    width: 40px;
+    height: 40px;
+    padding: 2px;
+  }
+
+  .nav-brand-text {
+    min-width: 0;
   }
 
   .nav-brand-title {
     font-size: 0.84rem;
+    line-height: 1.1;
+  }
+
+  .nav-brand-sub {
+    font-size: 0.58rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mobile-top-actions {
+    flex-shrink: 0;
+    gap: 6px;
+  }
+
+  .mobile-call-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .mobile-menu-toggle {
+    padding: 7px 10px;
+    font-size: 0.74rem;
+  }
+
+  .hero-modern {
+    min-height: auto;
+    padding: 28px 14px 40px;
+  }
+
+  .hero-container {
+    gap: 24px;
+  }
+
+  .hero-pill {
+    font-size: 0.66rem;
+    padding: 6px 11px;
+    max-width: 100%;
+    line-height: 1.35;
+  }
+
+  .hero-headline {
+    font-size: clamp(1.85rem, 8vw, 2.5rem);
+  }
+
+  .hero-gradient-text {
+    font-size: clamp(1rem, 4.35vw, 1.5rem);
+  }
+
+  .hero-lead {
+    font-size: 0.94rem;
+    margin-top: 14px;
+  }
+
+  .hero-address-chip {
+    display: flex;
+    width: 100%;
+    align-items: flex-start;
+    font-size: 0.75rem;
+    padding: 10px 12px;
+  }
+
+  .hero-glass-card {
+    width: 100%;
+    padding: 14px;
+    border-radius: 20px;
+  }
+
+  .showcase-metrics {
+    gap: 6px;
+  }
+
+  .mini-metric {
+    padding: 9px 6px;
+    border-radius: 11px;
+  }
+
+  .mini-metric strong {
+    font-size: 0.86rem;
+  }
+
+  .mini-metric span {
+    font-size: 0.62rem;
   }
 
   .floating-chip {
     display: none;
+  }
+
+  .section-wrap {
+    padding: 46px 14px;
+  }
+
+  .section-header {
+    margin-bottom: 26px;
+  }
+
+  .filter-tabs {
+    max-width: 100%;
+    justify-content: center;
+  }
+
+  .filter-tab {
+    padding: 7px 12px;
+    font-size: 0.76rem;
   }
 
   .stats-grid,
@@ -2229,28 +2354,39 @@ textarea {
   .destinations-grid,
   .contact-tiles-grid,
   .form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contact-glass-panel,
+  .form-white-panel {
+    padding: 18px;
+    border-radius: 20px;
   }
 
   .reviews-marquee {
-    margin: 0 -24px;
-    padding: 0 14px;
+    margin: 0;
+    padding: 0;
+    width: 100%;
     -webkit-mask-image: none;
     mask-image: none;
   }
 
   .reviews-track {
     gap: 14px;
-    padding-right: 14px;
+    padding: 8px 14px 16px 0;
     animation-duration: 30s;
   }
 
   .review-modern-card {
-    flex: 0 0 min(84vw, 330px);
+    flex: 0 0 min(82vw, 315px);
     padding: 18px;
   }
 
   .btn-modern {
     width: 100%;
+  }
+
+  .site-footer {
+    padding: 36px 14px 96px;
   }
 }
